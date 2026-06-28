@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <style>
+      body {
+        font-family: Arial;
+        width: 600px;
+        margin: 40px auto;
+      }
+
+      button {
+        padding: 12px 20px;
+        cursor: pointer;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      li {
+        padding: 10px;
+        margin: 5px 0;
+        background: #eee;
+        cursor: pointer;
+      }
+
+      li:hover {
+        background: #ddd;
+      }
+
+      audio {
+        width: 100%;
+        margin-top: 20px;
+      }
+    </style>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <h1>Music Player</h1>
+
+    <button id="chooseFolder">Choose Music Folder</button>
+
+    <ul id="songs"></ul>
+
+    <audio id="player" controls></audio>
+
+    <script>
+      let musicFolder;
+
+      const chooseBtn = document.getElementById("chooseFolder");
+      const list = document.getElementById("songs");
+      const player = document.getElementById("player");
+
+      chooseBtn.onclick = async () => {
+        musicFolder = await window.showDirectoryPicker();
+
+        list.innerHTML = "";
+
+        for await (const entry of musicFolder.values()) {
+          if (entry.kind !== "file") continue;
+
+          if (
+            entry.name.endsWith(".mp3") ||
+            entry.name.endsWith(".wav") ||
+            entry.name.endsWith(".ogg") ||
+            entry.name.endsWith(".m4a")
+          ) {
+            const li = document.createElement("li");
+
+            li.textContent = entry.name;
+
+            li.onclick = async () => {
+              const file = await entry.getFile();
+
+              player.src = URL.createObjectURL(file);
+
+              player.play();
+            };
+
+            list.appendChild(li);
+          }
+        }
+      };
+    </script>
+  </body>
+</html>
